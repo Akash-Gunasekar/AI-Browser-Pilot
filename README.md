@@ -29,9 +29,9 @@ Give it a goal in plain English. It loops **read page → model picks a tool →
 ## Demo
 
 <p align="center">
-  <a href="docs/demo/ai-browser-pilot-demo-v2.mp4"><img src="docs/demo/poster-v2.jpg" alt="Demo video: a live run of the extension on a real shopping site" width="760" /></a>
+  <a href="docs/demo/ai-browser-pilot-demo.mp4"><img src="docs/demo/poster.jpg" alt="Demo video: the extension working on a real shopping site" width="760" /></a>
 </p>
-<p align="center"><sub>Click to play (59 s, with narration and music). A live run of the real extension in Chrome with a live model: it searches a real shopping site, opens a result in a new tab, compares ratings and reports price and features. Read-only: nothing was bought.</sub></p>
+<p align="center"><sub>Click to play (1 min 24 s, with narration and music). The middle is a live run of the real extension in Chrome with a live model: it searches a real shopping site, opens a result in a new tab, compares ratings and reports price and features. Read-only: nothing was bought. The use-case scene shows what it is built for; only the shopping run is demonstrated.<br>Music: "Techno Fest Vibes" from Mixkit (Mixkit Stock Music Free License). Narration: Kokoro-82M, voice af_heart.</sub></p>
 
 ## Screenshots
 
