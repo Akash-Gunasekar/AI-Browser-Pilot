@@ -57,15 +57,15 @@
 <rect x="640" y="356" width="320" height="2.5" fill="#6D4AFF" opacity=".55" clip-path="url(#c-agent)"/>
 <text x="664" y="322" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="23" font-weight="700" fill="#4C32D9">Agent loop</text>
 <text x="664" y="345" font-family="Consolas,'SF Mono',monospace" font-size="13" fill="#5C6177">agent.js · runs in the worker</text>
-<circle cx="800" cy="540" r="100" fill="#6D4AFF" fill-opacity=".07" stroke="#6D4AFF" stroke-opacity=".6" stroke-width="2.5" stroke-dasharray="4 10"><animate attributeName="stroke-dashoffset" from="0" to="-42" dur="12s" repeatCount="indefinite"/></circle>
-<circle r="8" fill="#6D4AFF" filter="url(#glow)"><animateMotion dur="12s" repeatCount="indefinite" path="M800 440 A100 100 0 1 1 799.99 440"/></circle>
-<rect x="758" y="423" width="84" height="34" rx="17" fill="#FFFDF7" stroke="#2F5BEA" stroke-width="2.5"><animate attributeName="stroke-opacity" values=".4;1;.4;.4" keyTimes="0;.1;.3;1" dur="12s" begin="-13.2s" repeatCount="indefinite"/><animate attributeName="fill" values="#FFFDF7;#B0BFF2;#FFFDF7;#FFFDF7" keyTimes="0;.1;.3;1" dur="12s" begin="-13.2s" repeatCount="indefinite"/></rect>
+<circle cx="800" cy="540" r="100" fill="#6D4AFF" fill-opacity=".07" stroke="#6D4AFF" stroke-opacity=".6" stroke-width="2.5" stroke-dasharray="4 10"></circle>
+<circle cx="870.7" cy="469.3" r="8" fill="#6D4AFF" filter="url(#glow)"/>
+<rect x="758" y="423" width="84" height="34" rx="17" fill="#FFFDF7" stroke="#2F5BEA" stroke-width="2.5"></rect>
 <text x="800" y="445" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" fill="#1E40AF" text-anchor="middle">READ</text>
-<rect x="858" y="523" width="84" height="34" rx="17" fill="#FFFDF7" stroke="#6D4AFF" stroke-width="2.5"><animate attributeName="stroke-opacity" values=".4;1;.4;.4" keyTimes="0;.1;.3;1" dur="12s" begin="-10.2s" repeatCount="indefinite"/><animate attributeName="fill" values="#FFFDF7;#C8B9FA;#FFFDF7;#FFFDF7" keyTimes="0;.1;.3;1" dur="12s" begin="-10.2s" repeatCount="indefinite"/></rect>
+<rect x="858" y="523" width="84" height="34" rx="17" fill="#FFFDF7" stroke="#6D4AFF" stroke-width="2.5"></rect>
 <text x="900" y="545" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" fill="#4C32D9" text-anchor="middle">THINK</text>
-<rect x="758" y="623" width="84" height="34" rx="17" fill="#FFFDF7" stroke="#14B87A" stroke-width="2.5"><animate attributeName="stroke-opacity" values=".4;1;.4;.4" keyTimes="0;.1;.3;1" dur="12s" begin="-7.2s" repeatCount="indefinite"/><animate attributeName="fill" values="#FFFDF7;#A6E3C8;#FFFDF7;#FFFDF7" keyTimes="0;.1;.3;1" dur="12s" begin="-7.2s" repeatCount="indefinite"/></rect>
+<rect x="758" y="623" width="84" height="34" rx="17" fill="#FFFDF7" stroke="#14B87A" stroke-width="2.5"></rect>
 <text x="800" y="645" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" fill="#0B7D52" text-anchor="middle">ACT</text>
-<rect x="658" y="523" width="84" height="34" rx="17" fill="#FFFDF7" stroke="#F2A413" stroke-width="2.5"><animate attributeName="stroke-opacity" values=".4;1;.4;.4" keyTimes="0;.1;.3;1" dur="12s" begin="-4.2s" repeatCount="indefinite"/><animate attributeName="fill" values="#FFFDF7;#FADBA0;#FFFDF7;#FFFDF7" keyTimes="0;.1;.3;1" dur="12s" begin="-4.2s" repeatCount="indefinite"/></rect>
+<rect x="658" y="523" width="84" height="34" rx="17" fill="#FFFDF7" stroke="#F2A413" stroke-width="2.5"></rect>
 <text x="700" y="545" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" fill="#9A5F00" text-anchor="middle">VERIFY</text>
 <text x="800" y="538" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="32" font-weight="700" fill="#4C32D9" text-anchor="middle">≤ 25</text><text x="800" y="562" font-family="Consolas,'SF Mono',monospace" font-size="12" fill="#5C6177" text-anchor="middle">steps</text>
 <rect x="662" y="696" width="86" height="34" rx="17" fill="#2F5BEA" fill-opacity=".16" stroke="#2F5BEA" stroke-width="1.6"/><text x="705" y="718" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="13" font-weight="600" fill="#1E40AF" text-anchor="middle">site policy</text>
@@ -96,7 +96,6 @@
 <rect x="1060" y="596" width="460" height="2.5" fill="#14B87A" opacity=".55" clip-path="url(#c-content)"/>
 <text x="1084" y="562" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="23" font-weight="700" fill="#0B7D52">Content script</text>
 <text x="1084" y="585" font-family="Consolas,'SF Mono',monospace" font-size="13" fill="#5C6177">injected into the active tab</text>
-<rect x="1060" y="520" width="460" height="340" rx="22" fill="none" stroke="#14B87A" stroke-width="4" pathLength="1600" stroke-dasharray="46 1554" filter="url(#glow)"><animate attributeName="stroke-dashoffset" from="0" to="-1600" dur="12s" repeatCount="indefinite"/></rect>
 <rect x="1084" y="604" width="206" height="84" rx="14" fill="#14B87A" fill-opacity=".14" stroke="#14B87A" stroke-opacity=".9" stroke-width="1.6"/>
 <rect x="1084" y="614" width="5" height="64" rx="2.5" fill="#14B87A"/>
 <text x="1104" y="638" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="17" font-weight="600" fill="#1F2433">Page reader</text>
@@ -128,20 +127,13 @@
 <path id="p4r" d="M1060 770 C1010 770 1010 670 960 670" fill="none" stroke="#14B87A" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" marker-end="url(#ah-p4r)"/>
 <marker id="ah-p5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1 L9 5 L0 9z" fill="#F0592B"/></marker>
 <path id="p5" d="M410 228 V320" fill="none" stroke="#F0592B" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" marker-end="url(#ah-p5)"/>
-<circle r="6.5" fill="#2F5BEA" filter="url(#glow)"><animateMotion dur="6s" begin="-0.0s" repeatCount="indefinite"><mpath xlink:href="#p1"/></animateMotion></circle>
-<circle r="6.5" fill="#2F5BEA" filter="url(#glow)"><animateMotion dur="6s" begin="-6.0s" repeatCount="indefinite"><mpath xlink:href="#p1"/></animateMotion></circle>
-<circle r="6.5" fill="#2F5BEA" filter="url(#glow)"><animateMotion dur="6s" begin="-0.8s" repeatCount="indefinite"><mpath xlink:href="#p2"/></animateMotion></circle>
-<circle r="6.5" fill="#2F5BEA" filter="url(#glow)"><animateMotion dur="6s" begin="-6.8s" repeatCount="indefinite"><mpath xlink:href="#p2"/></animateMotion></circle>
-<circle r="6.5" fill="#F2A413" filter="url(#glow)"><animateMotion dur="6s" begin="-1.6s" repeatCount="indefinite"><mpath xlink:href="#p3"/></animateMotion></circle>
-<circle r="6.5" fill="#F2A413" filter="url(#glow)"><animateMotion dur="6s" begin="-7.6s" repeatCount="indefinite"><mpath xlink:href="#p3"/></animateMotion></circle>
-<circle r="6.5" fill="#F2A413" filter="url(#glow)"><animateMotion dur="6s" begin="-2.4000000000000004s" repeatCount="indefinite"><mpath xlink:href="#p3r"/></animateMotion></circle>
-<circle r="6.5" fill="#F2A413" filter="url(#glow)"><animateMotion dur="6s" begin="-8.4s" repeatCount="indefinite"><mpath xlink:href="#p3r"/></animateMotion></circle>
-<circle r="6.5" fill="#14B87A" filter="url(#glow)"><animateMotion dur="6s" begin="-3.2s" repeatCount="indefinite"><mpath xlink:href="#p4"/></animateMotion></circle>
-<circle r="6.5" fill="#14B87A" filter="url(#glow)"><animateMotion dur="6s" begin="-9.2s" repeatCount="indefinite"><mpath xlink:href="#p4"/></animateMotion></circle>
-<circle r="6.5" fill="#14B87A" filter="url(#glow)"><animateMotion dur="6s" begin="-4.0s" repeatCount="indefinite"><mpath xlink:href="#p4r"/></animateMotion></circle>
-<circle r="6.5" fill="#14B87A" filter="url(#glow)"><animateMotion dur="6s" begin="-10.0s" repeatCount="indefinite"><mpath xlink:href="#p4r"/></animateMotion></circle>
-<circle r="6.5" fill="#F0592B" filter="url(#glow)"><animateMotion dur="6s" begin="-4.800000000000001s" repeatCount="indefinite"><mpath xlink:href="#p5"/></animateMotion></circle>
-<circle r="6.5" fill="#F0592B" filter="url(#glow)"><animateMotion dur="6s" begin="-10.8s" repeatCount="indefinite"><mpath xlink:href="#p5"/></animateMotion></circle>
+<circle cx="207.8" cy="520.0" r="6.5" fill="#2F5BEA" filter="url(#glow)"/>
+<circle cx="599.2" cy="540.0" r="6.5" fill="#2F5BEA" filter="url(#glow)"/>
+<circle cx="1014.5" cy="397.5" r="6.5" fill="#F2A413" filter="url(#glow)"/>
+<circle cx="1016.1" cy="455.7" r="6.5" fill="#F2A413" filter="url(#glow)"/>
+<circle cx="1009.2" cy="653.7" r="6.5" fill="#14B87A" filter="url(#glow)"/>
+<circle cx="1005.5" cy="711.0" r="6.5" fill="#14B87A" filter="url(#glow)"/>
+<circle cx="410.0" cy="266.6" r="6.5" fill="#F0592B" filter="url(#glow)"/>
 <text x="1010" y="312" font-family="Consolas,'SF Mono',monospace" font-size="12.5" font-weight="700" fill="#9A5F00" text-anchor="middle">tools</text>
 <text x="1010" y="585" font-family="Consolas,'SF Mono',monospace" font-size="12.5" font-weight="700" fill="#0B7D52" text-anchor="middle">scripting</text>
 <text x="1010" y="800" font-family="Consolas,'SF Mono',monospace" font-size="12.5" font-weight="700" fill="#0B7D52" text-anchor="middle">snapshot</text>

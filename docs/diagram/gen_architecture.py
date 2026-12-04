@@ -3,9 +3,11 @@
 The animation loops every LOOP seconds so it can be captured as a seamless GIF
 (see docs/diagram/README.md). Every period below divides LOOP.
 """
+import re
 import sys
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "architecture.svg"
+STATIC = "--static" in sys.argv   # still image: no animation elements at all
+OUT = next((x for x in sys.argv[1:] if not x.startswith("--")), "architecture.svg")
 LOOP = 12          # seconds for one full loop
 DOT = 6            # seconds for a data dot to travel its arrow (two trips per loop)
 
@@ -49,6 +51,12 @@ a(f'''</defs>
 <text x="82" y="126" {F} font-size="16" fill="{DIM}" letter-spacing="3">ARCHITECTURE  ·  CHROME MV3 EXTENSION  ·  BRING YOUR OWN KEY</text>''')
 
 
+def PULSE(i, c):  # ring label lights up as the orbiting dot passes it
+    b = f"{i * (LOOP / 4) - 1.2 - LOOP}s"
+    return (f'<animate attributeName="stroke-opacity" values=".4;1;.4;.4" keyTimes="0;.1;.3;1" dur="{LOOP}s" begin="{b}" repeatCount="indefinite"/>'
+            f'<animate attributeName="fill" values="#FFFDF7;{pale(c[0], .62)};#FFFDF7;#FFFDF7" keyTimes="0;.1;.3;1" dur="{LOOP}s" begin="{b}" repeatCount="indefinite"/>')
+
+
 def box(x, y, w, h, key, c, title, sub, dash=False):
     d = ' stroke-dasharray="10 8"' if dash else ""
     a(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="22" fill="#FFFDF7" stroke="{c[0]}" stroke-width="2.5"{d} filter="url(#drop)"/>')
@@ -84,11 +92,16 @@ chip(284, 586, 252, 76, PANEL, "Provider &amp; model", "Anthropic | OpenAI | loc
 # agent loop
 box(640, 280, 320, 480, "agent", AGENT, "Agent loop", "agent.js · runs in the worker")
 cx, cy, r = 800, 540, 100
-a(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{AGENT[0]}" fill-opacity=".07" stroke="{AGENT[0]}" stroke-opacity=".6" stroke-width="2.5" stroke-dasharray="4 10"><animate attributeName="stroke-dashoffset" from="0" to="-42" dur="{LOOP}s" repeatCount="indefinite"/></circle>')
-a(f'<circle r="8" fill="{AGENT[0]}" filter="url(#glow)"><animateMotion dur="{LOOP}s" repeatCount="indefinite" path="M{cx} {cy-r} A{r} {r} 0 1 1 {cx-0.01} {cy-r}"/></circle>')
+RING_ANIM = "" if STATIC else f'<animate attributeName="stroke-dashoffset" from="0" to="-42" dur="{LOOP}s" repeatCount="indefinite"/>'
+a(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{AGENT[0]}" fill-opacity=".07" stroke="{AGENT[0]}" stroke-opacity=".6" stroke-width="2.5" stroke-dasharray="4 10">{RING_ANIM}</circle>')
+if STATIC:
+    a(f'<circle cx="{cx + r * 0.7071:.1f}" cy="{cy - r * 0.7071:.1f}" r="8" fill="{AGENT[0]}" filter="url(#glow)"/>')
+else:
+    a(f'<circle r="8" fill="{AGENT[0]}" filter="url(#glow)"><animateMotion dur="{LOOP}s" repeatCount="indefinite" path="M{cx} {cy-r} A{r} {r} 0 1 1 {cx-0.01} {cy-r}"/></circle>')
 for i, (lab, c, dx, dy) in enumerate([("READ", PANEL, 0, -r), ("THINK", AGENT, r, 0), ("ACT", CONTENT, 0, r), ("VERIFY", LLM, -r, 0)]):
     x, y = cx + dx, cy + dy
-    a(f'<rect x="{x-42}" y="{y-17}" width="84" height="34" rx="17" fill="#FFFDF7" stroke="{c[0]}" stroke-width="2.5"><animate attributeName="stroke-opacity" values=".4;1;.4;.4" keyTimes="0;.1;.3;1" dur="{LOOP}s" begin="{i*(LOOP/4)-1.2-LOOP}s" repeatCount="indefinite"/><animate attributeName="fill" values="#FFFDF7;{pale(c[0], .62)};#FFFDF7;#FFFDF7" keyTimes="0;.1;.3;1" dur="{LOOP}s" begin="{i*(LOOP/4)-1.2-LOOP}s" repeatCount="indefinite"/></rect>')
+    pulse = "" if STATIC else PULSE(i, c)
+    a(f'<rect x="{x-42}" y="{y-17}" width="84" height="34" rx="17" fill="#FFFDF7" stroke="{c[0]}" stroke-width="2.5">{pulse}</rect>')
     a(f'<text x="{x}" y="{y+5}" {F} font-size="13" font-weight="700" fill="{c[1]}" text-anchor="middle">{lab}</text>')
 a(f'<text x="{cx}" y="{cy-2}" {F} font-size="32" font-weight="700" fill="{AGENT[1]}" text-anchor="middle">≤ 25</text><text x="{cx}" y="{cy+22}" {M} font-size="12" fill="{DIM}" text-anchor="middle">steps</text>')
 for i, (t, c) in enumerate([("site policy", PANEL), ("risk gate", WORKER), ("guard", CONTENT)]):
@@ -105,7 +118,7 @@ a(f'<text x="1084" y="412" {M} font-size="12.5" fill="{DIM}">old page snapshots 
 
 # content script
 box(1060, 520, 460, 340, "content", CONTENT, "Content script", "injected into the active tab", dash=True)
-a(f'<rect x="1060" y="520" width="460" height="340" rx="22" fill="none" stroke="{CONTENT[0]}" stroke-width="4" pathLength="1600" stroke-dasharray="46 {1600-46}" filter="url(#glow)"><animate attributeName="stroke-dashoffset" from="0" to="-1600" dur="{LOOP}s" repeatCount="indefinite"/></rect>')
+if not STATIC: a(f'<rect x="1060" y="520" width="460" height="340" rx="22" fill="none" stroke="{CONTENT[0]}" stroke-width="4" pathLength="1600" stroke-dasharray="46 {1600-46}" filter="url(#glow)"><animate attributeName="stroke-dashoffset" from="0" to="-1600" dur="{LOOP}s" repeatCount="indefinite"/></rect>')
 chip(1084, 604, 206, 84, CONTENT, "Page reader", "shadow DOM · iframes")
 chip(1302, 604, 206, 84, WORKER, "Animated cursor", "arc · trail · target lock")
 chip(1084, 704, 206, 84, PANEL, "Glow border", "conic-gradient frame")
@@ -122,7 +135,20 @@ paths = {
 for k, (d, col) in paths.items():
     a(f'<marker id="ah-{k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1 L9 5 L0 9z" fill="{col}"/></marker>')
     a(f'<path id="{k}" d="{d}" fill="none" stroke="{col}" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" marker-end="url(#ah-{k})"/>')
-for i, (k, (d, col)) in enumerate(paths.items()):
+def point_on(d, t):  # position at fraction t along a simple path: "M x y H x", "M x y V y" or "M x y C ..."
+    n = [float(v) for v in re.findall(r"-?\d+\.?\d*", d)]
+    if "C" in d:
+        (x0, y0, x1, y1, x2, y2, x3, y3), u = n, 1 - t
+        return tuple(u**3 * a_ + 3 * u * u * t * b_ + 3 * u * t * t * c_ + t**3 * e_ for a_, b_, c_, e_ in ((x0, x1, x2, x3), (y0, y1, y2, y3)))
+    if "H" in d: return (n[0] + (n[2] - n[0]) * t, n[1])
+    return (n[0], n[1] + (n[2] - n[1]) * t)
+
+
+if STATIC:  # a still keeps the "data is flowing" cue: one dot per arrow, spread out so they don't line up
+    for i, (k, (d, col)) in enumerate(paths.items()):
+        x_, y_ = point_on(d, 0.42 + 0.07 * (i % 3))
+        a(f'<circle cx="{x_:.1f}" cy="{y_:.1f}" r="6.5" fill="{col}" filter="url(#glow)"/>')
+for i, (k, (d, col)) in enumerate([] if STATIC else paths.items()):
     for trip in range(LOOP // DOT):
         a(f'<circle r="6.5" fill="{col}" filter="url(#glow)"><animateMotion dur="{DOT}s" begin="{-(i*0.8 + trip*DOT)}s" repeatCount="indefinite"><mpath xlink:href="#{k}"/></animateMotion></circle>')
 a(f'<text x="1010" y="312" {M} font-size="12.5" font-weight="700" fill="{LLM[1]}" text-anchor="middle">tools</text>')
