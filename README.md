@@ -7,9 +7,9 @@
 An AI agent that sees and operates your browser tabs, in a Chrome side panel. **Bring your own Anthropic or OpenAI key** (or a local OpenAI-compatible model such as Ollama).
 Independent open-source project, not affiliated with Anthropic or OpenAI.
 
-![Architecture](docs/architecture.svg)
+![Architecture](docs/architecture.gif)
 
-> Animated diagram (renders on GitHub). Static copy: [`docs/architecture.png`](docs/architecture.png).
+> Animated diagram. Also available as [animated SVG](docs/architecture.svg) and a [static PNG](docs/architecture.png).
 
 ## What it does
 
