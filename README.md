@@ -32,6 +32,7 @@ Give it a goal in plain English. It loops **read page → model picks a tool →
   <a href="docs/demo/ai-browser-pilot-demo.mp4"><img src="docs/demo/poster.jpg" alt="Demo video: the extension working on a real shopping site" width="760" /></a>
 </p>
 <p align="center"><sub>Click to play (1 min 24 s, with narration and music). The middle is a live run of the real extension in Chrome with a live model: it searches a real shopping site, opens a result in a new tab, compares ratings and reports price and features. Read-only: nothing was bought. The use-case scene shows what it is built for; only the shopping run is demonstrated.<br>Music: "Techno Fest Vibes" from Mixkit (Mixkit Stock Music Free License). Narration: Kokoro-82M, voice af_heart.</sub></p>
+<p align="center"><sub>▶ <a href="docs/demo/ai-browser-pilot-demo.mp4">Watch here</a> · <a href="https://github.com/Akash-Gunasekar/AI-Browser-Pilot/releases/download/v0.2.5/ai-browser-pilot-demo.mp4">Download the MP4</a> (release v0.2.5) · <a href="https://github.com/Akash-Gunasekar/AI-Browser-Pilot/releases/download/v0.2.5/ai-browser-pilot-cover.jpg">Cover image</a></sub></p>
 
 ## Screenshots
 
