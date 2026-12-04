@@ -3,37 +3,164 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="light" />
   <link rel="stylesheet" href="sidepanel.css" />
   <title>AI Browser Pilot</title>
 </head>
 <body>
-  <header>
-    <div class="logo"></div>
+  <header class="top">
+    <img class="logo" src="icons/icon48.png" alt="" />
     <h1>AI Browser Pilot</h1>
-    <button id="gear" title="Settings">⚙</button>
+    <button id="panic" class="panic" type="button" hidden aria-label="Stop everything" title="Stop everything: halts the run and detaches the debugger">Stop everything</button>
+    <nav class="hbtns" aria-label="Panels">
+      <button id="bHistory" class="icon" type="button" aria-label="History" title="History" data-icon="clock"></button>
+      <button id="bFlows" class="icon" type="button" aria-label="Workflows" title="Workflows" data-icon="flow"></button>
+      <button id="bSettings" class="icon" type="button" aria-label="Settings" title="Settings" data-icon="gear"></button>
+    </nav>
   </header>
 
-  <section id="settings" hidden>
-    <label>Provider
-      <select id="provider"><option value="anthropic">Anthropic</option><option value="openai">OpenAI</option></select>
-    </label>
-    <label>API key <input id="key" type="password" autocomplete="off" placeholder="paste your own key" /></label>
-    <label>Model <input id="model" type="text" /></label>
-    <label class="row"><input id="confirm" type="checkbox" /> Ask before each click / type / navigate</label>
-    <label class="row"><input id="trusted" type="checkbox" /> Trusted input (more reliable clicks; Chrome shows a debugging banner)</label>
-    <div class="row"><button id="save">Save</button><button id="wipe" class="ghost">Remove key</button></div>
-    <p class="hint">Your key stays on this device (extension storage) and is sent only to the provider you choose.</p>
+  <div id="banners">
+    <div id="managedBanner" class="banner info" hidden></div>
+    <div id="blocked" class="banner danger" hidden>This extension is disabled by your organization.</div>
+    <div id="unlock" class="banner warn" hidden></div>
+    <div id="interrupted" class="banner warn" hidden>
+      <span>Interrupted. The browser or the background worker restarted mid-run.</span>
+      <button id="bResume" type="button" class="btn small">Resume</button>
+    </div>
+    <div id="offline" class="banner info" hidden>Reconnecting to the background worker...</div>
+  </div>
+
+  <section class="convbar" aria-label="Conversation">
+    <span id="memHint" class="mem"></span>
+    <span class="spacer"></span>
+    <button id="bNew" class="chip-btn" type="button" data-icon="plus"><span>New chat</span></button>
+    <button id="bExportMd" class="icon sm" type="button" aria-label="Export audit log as Markdown" title="Export Markdown" data-icon="download"></button>
+    <button id="bExportJson" class="icon sm" type="button" aria-label="Export audit log as JSON" title="Export JSON" data-icon="braces"></button>
+    <button id="bReplay" class="icon sm" type="button" aria-label="Replay steps" title="Replay" data-icon="replay"></button>
+    <button id="bSaveFlow" class="icon sm" type="button" aria-label="Save as workflow" title="Save as workflow" data-icon="bookmark"></button>
+  </section>
+  <div id="replayBar" class="banner info" hidden><span>Replaying saved steps...</span><button id="bSkip" type="button" class="btn small">Skip</button></div>
+
+  <main id="stage">
+    <div id="log" role="log" aria-live="polite" aria-label="Conversation log"></div>
+    <div id="empty" class="empty">
+      <img class="logo big" src="icons/icon48.png" alt="" />
+      <h2>What can I do in this tab?</h2>
+      <p>I can read, click, type and navigate for you. You stay in control.</p>
+      <div id="chips" class="chips"></div>
+    </div>
+    <button id="jump" class="jump" type="button" hidden>Jump to latest</button>
+  </main>
+
+  <div id="prompts" aria-live="assertive"></div>
+
+  <footer class="composer-wrap">
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <form id="composer" class="composer">
+      <div id="atts" class="atts"></div>
+      <textarea id="goal" rows="1" placeholder="Tell me what to do on this page..." aria-label="Message"></textarea>
+      <div class="tools">
+        <button id="bAttach" class="icon sm" type="button" aria-label="Attach file (max 4 MB)" title="Attach file" data-icon="clip"></button>
+        <button id="bMic" class="icon sm" type="button" aria-label="Dictate" title="Dictate" data-icon="mic"></button>
+        <input id="file" type="file" multiple hidden />
+        <span class="spacer"></span>
+        <button id="bPause" class="btn small ghost" type="button" hidden>Pause</button>
+        <button id="bSend" class="send" type="submit" aria-label="Send" title="Send"></button>
+      </div>
+    </form>
+    <div id="status" class="status" aria-label="Run status"></div>
+  </footer>
+
+  <!-- History -->
+  <section id="dHistory" class="drawer" hidden aria-label="History">
+    <div class="dhead"><h2>History</h2><button class="icon" type="button" data-close aria-label="Close" data-icon="x"></button></div>
+    <div class="dbody">
+      <div class="row"><input id="hSearch" type="search" placeholder="Search conversations" aria-label="Search conversations" /><button id="hNew" class="btn" type="button">New chat</button></div>
+      <ul id="hList" class="list"></ul>
+    </div>
   </section>
 
-  <main id="log"><p class="empty">Tell me what to do in this tab.<br /><span>e.g. “Search for the latest Chrome release notes and summarise them.”</span></p></main>
+  <!-- Workflows & schedules -->
+  <section id="dFlows" class="drawer" hidden aria-label="Workflows">
+    <div class="dhead"><h2>Workflows</h2><button class="icon" type="button" data-close aria-label="Close" data-icon="x"></button></div>
+    <div class="dbody">
+      <ul id="wList" class="list"></ul>
+      <h3>Schedules</h3>
+      <p class="hint">Run a goal on a timer. The browser must be open. Scheduled runs use the same limits and prompts as manual ones.</p>
+      <ul id="sList" class="list"></ul>
+      <form id="sForm" class="card form" autocomplete="off">
+        <h4 id="sFormTitle">New schedule</h4>
+        <label>Name <input id="sName" required maxlength="80" /></label>
+        <label>Goal <textarea id="sGoal" rows="2" required></textarea></label>
+        <label>Start URL <input id="sUrl" type="url" placeholder="https://" /></label>
+        <label>Every (minutes) <input id="sEvery" type="number" min="1" step="1" value="60" required /></label>
+        <label class="check"><input id="sOn" type="checkbox" checked /> Enabled</label>
+        <div class="row"><button class="btn primary" type="submit">Save schedule</button><button id="sCancel" class="btn ghost" type="button" hidden>Cancel edit</button></div>
+      </form>
+    </div>
+  </section>
 
-  <div id="ask" hidden><span id="askText"></span><button id="yes">Allow</button><button id="no" class="ghost">Deny</button></div>
+  <!-- Settings -->
+  <section id="dSettings" class="drawer" hidden aria-label="Settings">
+    <div class="dhead"><h2>Settings</h2><button class="icon" type="button" data-close aria-label="Close" data-icon="x"></button></div>
+    <form id="sForm2" class="dbody form" autocomplete="off">
+      <div class="notice warn" role="note"><b>Set a spend limit.</b> Agents can loop. Set a spend limit with your provider and use the per-run caps below. You pay your provider for every call.</div>
 
-  <footer>
-    <textarea id="goal" rows="2" placeholder="What should I do on this page?"></textarea>
-    <button id="run">Run</button>
-    <button id="stop" hidden>Stop</button>
-  </footer>
+      <fieldset>
+        <legend>Model provider</legend>
+        <label>Provider
+          <select id="provider"><option value="anthropic">Anthropic</option><option value="openai">OpenAI</option><option value="local">Local / gateway (OpenAI compatible)</option></select>
+        </label>
+        <div id="unlockSlot"></div>
+        <label id="keyRow">API key <input id="key" type="password" autocomplete="off" spellcheck="false" /></label>
+        <div id="keyModeRow" class="radios" role="radiogroup" aria-label="Key storage">
+          <label class="check"><input type="radio" name="keyMode" value="session" /> Forget when the browser closes</label>
+          <label class="check"><input type="radio" name="keyMode" value="encrypted" /> Keep encrypted with a passphrase</label>
+          <label id="passRow" hidden>Passphrase <input id="pass" type="password" autocomplete="new-password" /></label>
+        </div>
+        <label>Model <input id="model" list="modelList" autocomplete="off" spellcheck="false" /></label>
+        <datalist id="modelList"></datalist>
+        <label id="urlRow">Base URL <input id="baseUrl" type="url" placeholder="http://localhost:11434/v1" /></label>
+        <div class="row"><button id="bTest" class="btn" type="button">Test connection</button><span id="testMsg" class="hint" role="status"></span></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Safety</legend>
+        <label class="check"><input id="confirmAll" type="checkbox" /> Ask before every action</label>
+        <label class="check"><input id="trusted" type="checkbox" /> Trusted input (more reliable clicks)</label>
+        <p class="hint">Trusted input uses the browser debugger. Chrome will show a "started debugging this browser" banner while it is active.</p>
+        <label class="check"><input id="guard" type="checkbox" /> Guard check: a second model reviews risky actions</label>
+        <label>Allowed sites (one per line, e.g. example.com or *.corp.com; empty = any)<textarea id="allow" rows="3" spellcheck="false"></textarea></label>
+        <label>Blocked sites (one per line)<textarea id="block" rows="3" spellcheck="false"></textarea></label>
+        <div><span class="lbl">Always allowed sites</span><ul id="always" class="list tight"></ul></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Limits</legend>
+        <div class="grid2">
+          <label>Max steps <input id="maxSteps" type="number" min="1" max="200" step="1" /></label>
+          <label>Max tokens / run <input id="maxTokens" type="number" min="1000" step="1000" /></label>
+          <label>Max cost / run ($, 0 = off) <input id="maxCost" type="number" min="0" step="0.1" /></label>
+          <label>Memory (turns) <input id="memoryTurns" type="number" min="0" max="50" step="1" /></label>
+          <label>Price in ($/1M tokens) <input id="priceIn" type="number" min="0" step="0.01" /></label>
+          <label>Price out ($/1M tokens) <input id="priceOut" type="number" min="0" step="0.01" /></label>
+        </div>
+        <p class="hint">Prices are for the model above. Without prices, cost is not shown or enforced.</p>
+      </fieldset>
+
+      <div class="row sticky"><button class="btn primary" type="submit">Save</button><span id="saveMsg" class="hint" role="status"></span></div>
+    </form>
+  </section>
+
+  <dialog id="dlg" aria-labelledby="dlgTitle">
+    <form method="dialog" id="dlgForm">
+      <h3 id="dlgTitle"></h3>
+      <p id="dlgText"></p>
+      <input id="dlgInput" hidden />
+      <div class="row end"><button id="dlgCancel" class="btn ghost" value="cancel" type="button">Cancel</button><button id="dlgOk" class="btn primary" value="ok">OK</button></div>
+    </form>
+  </dialog>
+
   <script type="module" src="sidepanel.js"></script>
 </body>
 </html>

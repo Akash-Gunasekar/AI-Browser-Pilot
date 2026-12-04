@@ -1,6 +1,10 @@
-# AI Browser Pilot
+<p align="center">
+  <img src="docs/logo.png" alt="AI Browser Pilot logo" width="120" />
+</p>
 
-An AI agent that sees and operates your browser tab, in a Chrome side panel. **Bring your own OpenAI or Anthropic API key.**
+<h1 align="center">AI Browser Pilot</h1>
+
+An AI agent that sees and operates your browser tabs, in a Chrome side panel. **Bring your own Anthropic or OpenAI key** (or a local OpenAI-compatible model such as Ollama).
 Independent open-source project, not affiliated with Anthropic or OpenAI.
 
 ![Architecture](docs/architecture.svg)
@@ -9,19 +13,32 @@ Independent open-source project, not affiliated with Anthropic or OpenAI.
 
 ## What it does
 
-Give it a goal in plain English. It loops **read page → model picks a tool → act in the tab → verify**, up to 25 steps.
+Give it a goal in plain English. It loops **read page → model picks a tool → safety gates → act in the tab → verify**. Every step is narrated like a person would ("Capturing a screenshot of “Example Domain” (example.com)", "Clicking the “Sign in” button").
 
-- **Live work animations** while it operates your page:
-  - an animated cursor that glides along an arc with a fading comet trail, a click ripple and a press squeeze;
-  - a pulsing **target-lock** frame with the element's ref number around whatever it is about to touch;
-  - a glowing gradient border around the whole page, plus a status pill ("Reading page…", "click(3)…") with animated thinking dots and an idle cursor bob;
-  - a scroll chevron, a typing highlight, and a camera flash when it takes a screenshot.
-- **Vision:** `screenshot` lets it see canvases, maps and images; `click_at` clicks pixel coordinates from the latest screenshot (needs a vision-capable model).
-- **Trusted input (optional):** real, `isTrusted` mouse and keyboard events through the Chrome debugger, for sites that ignore scripted clicks. Off by default; falls back to scripted events if unavailable.
-- **Tab-group session:** each run works inside one Chrome tab group (your tab's existing group, or a new purple "AI Browser Pilot" group). It can open new tabs in the group, follow `target=_blank` links, switch between tabs, and open a separate window when needed. It never touches tabs outside the group.
-- **Tools:** `read_page`, `screenshot`, `click`, `click_at`, `type`, `press_key`, `scroll`, `navigate`, `list_tabs`, `switch_tab`, `open_tab`, `open_window`, `close_tab`, `wait`, `done`.
-- **Providers:** Anthropic (Messages API) and OpenAI (Chat Completions), both with tool calling.
-- **Controls:** Stop button, optional "ask before each click / type / navigate".
+- **Chat UI** (cream and blue): markdown answers, collapsible tool steps with status, history of every conversation, export of the full audit log (Markdown/JSON), animated replay.
+- **Conversation memory:** a windowed buffer of the last turns (default 10) is sent with each new goal, so follow-ups work. "New chat" resets it.
+- **Live work animations** on the page: gliding cursor with trail and click ripple, a target-lock frame around the element it is about to touch, a glowing border, and a status pill with thinking dots.
+- **Tab-group sessions:** works inside one Chrome tab group, can open tabs or a new window, and never touches tabs outside the group.
+- **Vision:** `screenshot` and `click_at` for canvases, maps and cross-origin frames (needs a vision-capable model).
+- **Reads modern pages:** open shadow DOM and same-origin iframes, element state (checked, expanded, required), size-budgeted with query ranking, waits for the page to settle instead of fixed sleeps, flags cookie banners.
+- **Runs in the background worker:** closing the panel does not stop a run. Pause, resume, stop, and "Stop everything". An interrupted run (service-worker restart) can be resumed.
+- **Providers:** Anthropic, OpenAI, or local (OpenAI-compatible base URL). Test-connection button, friendly errors, retries, token counter, optional cost (you enter prices) and hard step/token/spend caps.
+- **Workflows and schedules:** save a run as a guided workflow with `{{placeholders}}`; schedule it with `chrome.alarms` (unattended runs skip anything that needs approval).
+- **Shortcuts:** `Ctrl+Shift+Y` opens the panel, right-click "Ask AI Browser Pilot", voice input (browser speech API), file attachments for uploads.
+
+## Safety model
+
+| Layer | What it does |
+|---|---|
+| **Per-site permission** | First visit asks (allow this run / always / deny). Financial, health and identity sites ask every run. Your allow and block lists apply. |
+| **Risk gate** | Buying, sending, deleting, downloads and sensitive input always ask, even with "confirm every action" off. |
+| **Injection defense** | Page text is wrapped as untrusted, hidden text (white-on-white, tiny, off-screen) is separated out, attack phrases are flagged, and after a flag every risky action needs approval. A second model call can block off-goal actions (guard check). |
+| **Human handoff** | CAPTCHAs, logins and one-time codes pause the run and ask you. Password fields are never typed into. |
+| **Stall detection** | Repeated actions on an unchanged page trigger a nudge, then a question to you. |
+| **Key safety** | Key kept in memory for the browser session, or encrypted with your passphrase. Never in plain storage. |
+| **Org policy** | `managed_schema.json` lets IT disable it, allow or block sites, force provider/model/gateway URL and caps. |
+
+These checks reduce risk; they do not remove it. Prompt injection is not a solved problem, so watch what it does, use a spend-limited key, and do not point it at confidential or regulated data unless your organization allows it. See [`docs/PRIVACY.md`](docs/PRIVACY.md).
 
 ## Install on another Windows PC
 
@@ -40,33 +57,31 @@ Managed PCs may block developer-mode extensions by policy. Do not work around th
 ## Install (unpacked, from source)
 
 1. `chrome://extensions` → enable **Developer mode** → **Load unpacked** → select the `extension/` folder.
-2. Click the toolbar icon to open the side panel, then open ⚙ and paste your own API key.
-3. Open a normal `http(s)` page, type a goal, press **Run**. Chrome asks once for site access.
+2. Click the toolbar icon to open the side panel, open ⚙ Settings, choose a provider and paste your own API key.
+3. Open a normal `http(s)` page, type a goal, press **Send**. Chrome asks once for site access.
 
-## Architecture
+## Develop and test
+
+```powershell
+npm test      # 28 tests: unit, agent run with a fake Chrome and scripted model, background wiring, markdown/XSS, real headless Chrome
+```
+
+`evals/` has demo pages and ten manual acceptance tasks (risk gate, injection, cookie banner, CAPTCHA handoff, memory ...). Releases are built by `.github/workflows/release.yml` on a `v*` tag.
 
 | File | Role |
 |---|---|
-| `extension/background.js` | Opens the side panel when the toolbar icon is clicked. |
-| `extension/sidepanel.*` | UI, settings, key storage (`chrome.storage.local`), confirm prompts, Run/Stop. |
-| `extension/agent.js` | The agent loop and tool definitions; injects the content script via `chrome.scripting`. |
-| `extension/llm.js` | One interface (`addUser`, `step`, `addResults`) over the Anthropic and OpenAI adapters. |
-| `extension/content.js` | Page reader (numbered refs), cursor and glow overlay (closed shadow DOM), DOM actions. |
+| `extension/background.js` | Hosts the run, the panel port, shortcuts, context menu, schedules, notifications. |
+| `extension/agent.js` | The run loop, tools, gates, trusted input, session handling. |
+| `extension/llm.js` | Anthropic / OpenAI / local adapters, retries, usage, model list. |
+| `extension/policy.js`, `risk.js`, `usage.js`, `memory.js` | Pure, unit-tested: site policy, risk and injection heuristics, cost caps, memory window. |
+| `extension/store.js` | Settings, key vault, conversations, workflows, schedules. |
+| `extension/content.js` | Page reader, overlay animations, DOM actions. |
+| `extension/sidepanel.*`, `markdown.js` | The UI and a safe markdown renderer. |
+| `docs/ENGINE_PROTOCOL.md` | Panel ↔ background message protocol. |
 
-## Safety notes
+## Status and known gaps
 
-- Your key is stored on your device and sent only to the provider you choose. It is **not encrypted at rest** by the extension. Use a key with a spend limit, and remove it with *Remove key* when done.
-- Page content is treated as untrusted. The system prompt tells the model to ignore instructions found on pages, but prompt injection is not fully solvable, so watch what it does.
-- It refuses to type into password fields and is told not to enter payment details or make purchases.
-- Site access is requested at runtime (`optional_host_permissions`), not at install.
-- Do not use it on pages containing client or confidential data unless your organisation allows it.
-
-## Limits
-
-- Iframes and shadow DOM are not read, so elements inside them are not listed (use `screenshot` and `click_at` as a workaround).
-- The side panel must stay open in the original window while it runs.
-- Trusted input needs the `debugger` permission (requested only when you enable it). Chrome shows a "started debugging this browser" banner while it is attached, and managed environments may block or flag that permission. It cannot attach to a tab that already has DevTools open.
-- A native-messaging bridge for external tools is intentionally not included.
+See [`docs/ROADMAP.md`](docs/ROADMAP.md) for what is done, what is only tested with fakes, and what is not built. In short: the logic is covered by tests, but the extension has **not yet been exercised end-to-end in a real Chrome profile with a live model**. Try the `evals/` tasks first.
 
 ## License
 

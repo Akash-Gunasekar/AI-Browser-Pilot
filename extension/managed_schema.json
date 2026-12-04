@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "disabled": { "title": "Disable AI Browser Pilot", "type": "boolean" },
+    "allowedSites": { "title": "Only allow these sites (host patterns, e.g. example.com or *.corp.com)", "type": "array", "items": { "type": "string" } },
+    "blockedSites": { "title": "Never act on these sites", "type": "array", "items": { "type": "string" } },
+    "defaultSitePolicy": { "title": "Sites not on the allow list", "type": "string", "enum": ["ask", "block"] },
+    "provider": { "title": "Force a provider", "type": "string", "enum": ["anthropic", "openai", "local"] },
+    "model": { "title": "Force a model", "type": "string" },
+    "baseUrl": { "title": "API gateway base URL (use a company proxy instead of distributing keys)", "type": "string" },
+    "maxSteps": { "title": "Maximum steps per run", "type": "integer", "minimum": 1, "maximum": 100 },
+    "maxTokens": { "title": "Maximum tokens per run", "type": "integer", "minimum": 1000 }
+  }
+}

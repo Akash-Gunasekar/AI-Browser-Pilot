@@ -16,22 +16,22 @@
 <text x="110" y="622" font-family="Consolas,'SF Mono',monospace" font-size="12" fill="#8c90b8" text-anchor="middle">a goal in words</text>
 <rect x="260" y="150" width="300" height="100" rx="22" fill="#12142b" stroke="#ff5fa2" stroke-width="2"/>
 <text x="284" y="192" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="22" font-weight="700" fill="#ff5fa2">Background worker</text>
-<text x="284" y="216" font-family="Consolas,'SF Mono',monospace" font-size="13" fill="#8c90b8">opens panel on icon click</text>
+<text x="284" y="216" font-family="Consolas,'SF Mono',monospace" font-size="13" fill="#8c90b8">runs the agent · outlives the panel</text>
 <rect x="260" y="320" width="300" height="400" rx="22" fill="#12142b" stroke="#7c5cff" stroke-width="2"/>
 <text x="284" y="362" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="22" font-weight="700" fill="#7c5cff">Side Panel</text>
 <text x="284" y="386" font-family="Consolas,'SF Mono',monospace" font-size="13" fill="#8c90b8">sidepanel.html · .js</text>
 <rect x="284" y="400" width="252" height="76" rx="14" fill="#7c5cff" fill-opacity=".10" stroke="#7c5cff" stroke-opacity=".7"/>
-<text x="300" y="434" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="17" font-weight="600" fill="#eef0ff">Chat &amp; controls</text>
-<text x="300" y="458" font-family="Consolas,'SF Mono',monospace" font-size="12.5" fill="#9aa0cc">Run · Stop · confirm mode</text>
+<text x="300" y="434" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="17" font-weight="600" fill="#eef0ff">Chat &amp; history</text>
+<text x="300" y="458" font-family="Consolas,'SF Mono',monospace" font-size="12.5" fill="#9aa0cc">markdown · tool steps · memory</text>
 <rect x="284" y="490" width="252" height="76" rx="14" fill="#7c5cff" fill-opacity=".10" stroke="#7c5cff" stroke-opacity=".7"/>
 <text x="300" y="524" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="17" font-weight="600" fill="#eef0ff">Bring your own key</text>
-<text x="300" y="548" font-family="Consolas,'SF Mono',monospace" font-size="12.5" fill="#9aa0cc">chrome.storage.local</text>
+<text x="300" y="548" font-family="Consolas,'SF Mono',monospace" font-size="12.5" fill="#9aa0cc">session or encrypted</text>
 <rect x="284" y="580" width="252" height="76" rx="14" fill="#7c5cff" fill-opacity=".10" stroke="#7c5cff" stroke-opacity=".7"/>
 <text x="300" y="614" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="17" font-weight="600" fill="#eef0ff">Provider &amp; model</text>
 <text x="300" y="638" font-family="Consolas,'SF Mono',monospace" font-size="12.5" fill="#9aa0cc">Anthropic  |  OpenAI</text>
 <rect x="640" y="280" width="320" height="480" rx="22" fill="#12142b" stroke="#00d4ff" stroke-width="2"/>
 <text x="664" y="322" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="22" font-weight="700" fill="#00d4ff">Agent loop</text>
-<text x="664" y="346" font-family="Consolas,'SF Mono',monospace" font-size="13" fill="#8c90b8">agent.js · tab-group session</text>
+<text x="664" y="346" font-family="Consolas,'SF Mono',monospace" font-size="13" fill="#8c90b8">agent.js · runs in the worker</text>
 <g transform="translate(800 530)"><circle r="100" fill="none" stroke="#00d4ff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 10"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="24s" repeatCount="indefinite"/></circle>
 <circle r="7" fill="#00d4ff" filter="url(#glow)"><animateMotion dur="6s" repeatCount="indefinite" path="M0 -100 A100 100 0 1 1 -0.01 -100"/></circle></g>
 <rect x="760" y="414" width="80" height="32" rx="16" fill="#0b0d1f" stroke="#00d4ff" stroke-width="2"><animate attributeName="stroke-opacity" values="1;.3;1" dur="6s" begin="0.0s" repeatCount="indefinite"/></rect>
@@ -43,9 +43,9 @@
 <rect x="660" y="514" width="80" height="32" rx="16" fill="#0b0d1f" stroke="#ffd34d" stroke-width="2"><animate attributeName="stroke-opacity" values="1;.3;1" dur="6s" begin="4.5s" repeatCount="indefinite"/></rect>
 <text x="700" y="535" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" fill="#ffd34d" text-anchor="middle">VERIFY</text>
 <text x="800" y="526" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="30" font-weight="700" fill="#fff" text-anchor="middle">≤ 25</text><text x="800" y="550" font-family="Consolas,'SF Mono',monospace" font-size="12" fill="#8c90b8" text-anchor="middle">steps</text>
-<rect x="662" y="696" width="86" height="34" rx="17" fill="#00d4ff" fill-opacity=".1" stroke="#00d4ff" stroke-opacity=".6"/><text x="705" y="718" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="13" fill="#dff7ff" text-anchor="middle">25 steps</text>
-<rect x="760" y="696" width="86" height="34" rx="17" fill="#00d4ff" fill-opacity=".1" stroke="#00d4ff" stroke-opacity=".6"/><text x="803" y="718" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="13" fill="#dff7ff" text-anchor="middle">confirm</text>
-<rect x="858" y="696" width="86" height="34" rx="17" fill="#00d4ff" fill-opacity=".1" stroke="#00d4ff" stroke-opacity=".6"/><text x="901" y="718" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="13" fill="#dff7ff" text-anchor="middle">Stop</text>
+<rect x="662" y="696" width="86" height="34" rx="17" fill="#00d4ff" fill-opacity=".1" stroke="#00d4ff" stroke-opacity=".6"/><text x="705" y="718" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="13" fill="#dff7ff" text-anchor="middle">site policy</text>
+<rect x="760" y="696" width="86" height="34" rx="17" fill="#00d4ff" fill-opacity=".1" stroke="#00d4ff" stroke-opacity=".6"/><text x="803" y="718" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="13" fill="#dff7ff" text-anchor="middle">risk gate</text>
+<rect x="858" y="696" width="86" height="34" rx="17" fill="#00d4ff" fill-opacity=".1" stroke="#00d4ff" stroke-opacity=".6"/><text x="901" y="718" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="13" fill="#dff7ff" text-anchor="middle">guard</text>
 <rect x="1060" y="150" width="460" height="290" rx="22" fill="#12142b" stroke="#ffd34d" stroke-width="2"/>
 <text x="1084" y="192" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="22" font-weight="700" fill="#ffd34d">LLM adapters</text>
 <text x="1084" y="216" font-family="Consolas,'SF Mono',monospace" font-size="13" fill="#8c90b8">llm.js · tool calling</text>
@@ -64,7 +64,7 @@
 <rect x="1060" y="520" width="460" height="340" rx="22" fill="none" stroke="#2dff9a" stroke-width="3" stroke-dasharray="40 600" filter="url(#glow)"><animate attributeName="stroke-dashoffset" from="0" to="-640" dur="5s" repeatCount="indefinite"/></rect>
 <rect x="1084" y="600" width="206" height="84" rx="14" fill="#2dff9a" fill-opacity=".10" stroke="#2dff9a" stroke-opacity=".7"/>
 <text x="1100" y="634" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="17" font-weight="600" fill="#eef0ff">Page reader</text>
-<text x="1100" y="658" font-family="Consolas,'SF Mono',monospace" font-size="12.5" fill="#9aa0cc">numbered element refs</text>
+<text x="1100" y="658" font-family="Consolas,'SF Mono',monospace" font-size="12.5" fill="#9aa0cc">shadow DOM · iframes</text>
 <rect x="1302" y="600" width="206" height="84" rx="14" fill="#ff5fa2" fill-opacity=".10" stroke="#ff5fa2" stroke-opacity=".7"/>
 <text x="1318" y="634" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="17" font-weight="600" fill="#eef0ff">Animated cursor</text>
 <text x="1318" y="658" font-family="Consolas,'SF Mono',monospace" font-size="12.5" fill="#9aa0cc">arc · trail · lock</text>
