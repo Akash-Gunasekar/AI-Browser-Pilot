@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "AI Browser Pilot",
+  "version": "0.1.0",
+  "description": "An AI agent that sees and operates your browser tab. Bring your own OpenAI or Anthropic API key.",
+  "permissions": ["sidePanel", "storage", "scripting", "activeTab", "tabs"],
+  "host_permissions": ["https://api.openai.com/*", "https://api.anthropic.com/*"],
+  "optional_host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "action": { "default_title": "AI Browser Pilot" },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+}
