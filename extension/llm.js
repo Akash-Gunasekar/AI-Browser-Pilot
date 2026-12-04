@@ -3,6 +3,7 @@
 // Keys come from the caller and are only ever sent to the provider's own API host.
 
 const OLD = "[older page snapshot omitted]";
+const OLD_SHOT = "[older screenshot omitted]";
 
 async function post(url, headers, body, signal) {
   const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body), signal });
@@ -29,10 +30,22 @@ function anthropic({ apiKey, model, system, tools, signal }) {
       };
     },
     addResults(results) {
-      for (const m of messages) // shrink old bulky snapshots to keep token use flat
+      for (const m of messages) // shrink old bulky snapshots and screenshots to keep token use flat
         if (m.role === "user" && Array.isArray(m.content))
-          for (const b of m.content) if (b.type === "tool_result" && b.content.length > 400) b.content = OLD;
-      messages.push({ role: "user", content: results.map((r) => ({ type: "tool_result", tool_use_id: r.id, content: r.result, is_error: !!r.error })) });
+          for (const b of m.content)
+            if (b.type === "tool_result") {
+              if (Array.isArray(b.content)) b.content = OLD_SHOT;
+              else if (b.content.length > 400) b.content = OLD;
+            }
+      messages.push({
+        role: "user",
+        content: results.map((r) => ({
+          type: "tool_result", tool_use_id: r.id, is_error: !!r.error,
+          content: r.image
+            ? [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: r.image } }, { type: "text", text: r.result }]
+            : r.result,
+        })),
+      });
     },
   };
 }
@@ -54,8 +67,14 @@ function openai({ apiKey, model, system, tools, signal }) {
       };
     },
     addResults(results) {
-      for (const m of messages) if (m.role === "tool" && m.content.length > 400) m.content = OLD;
+      for (const m of messages) {
+        if (m.role === "tool" && m.content.length > 400) m.content = OLD;
+        if (m.role === "user" && Array.isArray(m.content) && m.content.some((p) => p.type === "image_url")) m.content = OLD_SHOT;
+      }
       for (const r of results) messages.push({ role: "tool", tool_call_id: r.id, content: r.result });
+      // tool messages are text-only on this API, so screenshots ride in one follow-up user message
+      const shots = results.filter((r) => r.image).map((r) => ({ type: "image_url", image_url: { url: `data:image/jpeg;base64,${r.image}` } }));
+      if (shots.length) messages.push({ role: "user", content: [{ type: "text", text: "Screenshot(s) from the tool call above." }, ...shots] });
     },
   };
 }

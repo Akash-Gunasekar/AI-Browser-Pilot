@@ -2,15 +2,16 @@ import { runAgent } from "./agent.js";
 import { DEFAULT_MODEL } from "./llm.js";
 
 const $ = (id) => document.getElementById(id);
-let cfg = { provider: "anthropic", keys: {}, models: {}, confirm: false };
+let cfg = { provider: "anthropic", keys: {}, models: {}, confirm: false, trusted: false };
 let abort = null;
 
 // ---------- settings ----------
 async function load() {
-  cfg = { ...cfg, ...(await chrome.storage.local.get(["provider", "keys", "models", "confirm"])) };
+  cfg = { ...cfg, ...(await chrome.storage.local.get(["provider", "keys", "models", "confirm", "trusted"])) };
   cfg.keys ||= {}; cfg.models ||= {};
   $("provider").value = cfg.provider;
   $("confirm").checked = !!cfg.confirm;
+  $("trusted").checked = !!cfg.trusted;
   showProvider();
   if (!cfg.keys[cfg.provider]) $("settings").hidden = false; // first run: open settings
 }
@@ -22,10 +23,12 @@ function showProvider() {
 $("gear").onclick = () => ($("settings").hidden = !$("settings").hidden);
 $("provider").onchange = showProvider;
 $("save").onclick = async () => {
+  // permission prompt must be the first await so it counts as a user gesture
+  if ($("trusted").checked && !(await chrome.permissions.request({ permissions: ["debugger"] }))) $("trusted").checked = false;
   const p = $("provider").value;
   cfg.provider = p; cfg.keys[p] = $("key").value.trim(); cfg.models[p] = $("model").value.trim() || DEFAULT_MODEL[p];
-  cfg.confirm = $("confirm").checked;
-  await chrome.storage.local.set({ provider: p, keys: cfg.keys, models: cfg.models, confirm: cfg.confirm });
+  cfg.confirm = $("confirm").checked; cfg.trusted = $("trusted").checked;
+  await chrome.storage.local.set({ provider: p, keys: cfg.keys, models: cfg.models, confirm: cfg.confirm, trusted: cfg.trusted });
   $("settings").hidden = true;
 };
 $("wipe").onclick = async () => {
@@ -69,8 +72,9 @@ $("run").onclick = async () => {
   $("run").hidden = true; $("stop").hidden = false;
   try {
     await runAgent({
-      cfg: { provider: p, apiKey, model: cfg.models[p] || DEFAULT_MODEL[p] },
-      goal, tabId: tab.id, ui: { log, confirm: confirmAction, signal: abort.signal },
+      cfg: { provider: p, apiKey, model: cfg.models[p] || DEFAULT_MODEL[p],
+        trusted: cfg.trusted && (await chrome.permissions.contains({ permissions: ["debugger"] })) },
+      goal, tab, ui: { log, confirm: confirmAction, signal: abort.signal },
     });
   } catch (e) {
     log("err", e.name === "AbortError" ? "Stopped" : e.message);

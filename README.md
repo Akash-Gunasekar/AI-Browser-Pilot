@@ -11,9 +11,15 @@ Independent open-source project, not affiliated with Anthropic or OpenAI.
 
 Give it a goal in plain English. It loops **read page → model picks a tool → act in the tab → verify**, up to 25 steps.
 
-- **Animated cursor** glides to each target along an arc, with a click ripple and press squeeze.
-- **Glowing gradient border** frames the page while the agent works, with a shimmering status tag.
-- **Tools:** `read_page`, `click`, `type`, `press_key`, `scroll`, `navigate`, `wait`, `done`.
+- **Live work animations** while it operates your page:
+  - an animated cursor that glides along an arc with a fading comet trail, a click ripple and a press squeeze;
+  - a pulsing **target-lock** frame with the element's ref number around whatever it is about to touch;
+  - a glowing gradient border around the whole page, plus a status pill ("Reading page…", "click(3)…") with animated thinking dots and an idle cursor bob;
+  - a scroll chevron, a typing highlight, and a camera flash when it takes a screenshot.
+- **Vision:** `screenshot` lets it see canvases, maps and images; `click_at` clicks pixel coordinates from the latest screenshot (needs a vision-capable model).
+- **Trusted input (optional):** real, `isTrusted` mouse and keyboard events through the Chrome debugger, for sites that ignore scripted clicks. Off by default; falls back to scripted events if unavailable.
+- **Tab-group session:** each run works inside one Chrome tab group (your tab's existing group, or a new purple "AI Browser Pilot" group). It can open new tabs in the group, follow `target=_blank` links, switch between tabs, and open a separate window when needed. It never touches tabs outside the group.
+- **Tools:** `read_page`, `screenshot`, `click`, `click_at`, `type`, `press_key`, `scroll`, `navigate`, `list_tabs`, `switch_tab`, `open_tab`, `open_window`, `close_tab`, `wait`, `done`.
 - **Providers:** Anthropic (Messages API) and OpenAI (Chat Completions), both with tool calling.
 - **Controls:** Stop button, optional "ask before each click / type / navigate".
 
@@ -41,9 +47,12 @@ Give it a goal in plain English. It loops **read page → model picks a tool →
 - Site access is requested at runtime (`optional_host_permissions`), not at install.
 - Do not use it on pages containing client or confidential data unless your organisation allows it.
 
-## Limits (v0.1)
+## Limits
 
-DOM-based only (no screenshots or vision), current tab only, synthetic (untrusted) DOM events, so a few sites may ignore clicks. Native-messaging bridge for external tools is intentionally not included.
+- Iframes and shadow DOM are not read, so elements inside them are not listed (use `screenshot` and `click_at` as a workaround).
+- The side panel must stay open in the original window while it runs.
+- Trusted input needs the `debugger` permission (requested only when you enable it). Chrome shows a "started debugging this browser" banner while it is attached, and managed environments may block or flag that permission. It cannot attach to a tab that already has DevTools open.
+- A native-messaging bridge for external tools is intentionally not included.
 
 ## License
 
