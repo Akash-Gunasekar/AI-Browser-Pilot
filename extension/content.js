@@ -5,6 +5,8 @@
   if (window.__bp) return;
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // rAF is paused in background/occluded tabs, so race it against a timer: motion must never block an action
+  const raf = (f) => { let done = false; const g = (t) => { if (!done) { done = true; f(t ?? performance.now()); } }; requestAnimationFrame(g); setTimeout(g, 50); };
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
   // ---------- overlay (closed shadow DOM so page CSS can't touch it) ----------
@@ -117,9 +119,9 @@
         const px = u * u * from.x + 2 * u * e * cx + e * e * x, py = u * u * from.y + 2 * u * e * cy + e * e * y;
         place(px, py);
         if (frame++ % 2 === 0) temp("trail", px, py, 560); // fading comet trail
-        t < 1 ? requestAnimationFrame(tick) : res();
+        t < 1 ? raf(tick) : res();
       };
-      requestAnimationFrame(tick);
+      raf(tick);
     });
   }
 

@@ -18,15 +18,19 @@ sr.querySelector('button').addEventListener('click', () => { document.title += '
 <script>
 setTimeout(async () => {
   const out = {};
+  const pre = document.createElement('pre'); pre.id = 'out'; document.body.append(pre);
+  const show = () => { pre.textContent = JSON.stringify(out, null, 1); };
   try {
     const r = __bp.readPage({ query: "shoes" });
     out.lines = r.lines; out.hints = r.hints; out.hidden = r.hiddenText; out.text = r.text; out.captcha = r.captcha;
     const ref = (s) => Number((r.lines.find((l) => l.includes(s)) || '').match(/^\[(\d+)\]/)?.[1]);
     out.desc = __bp.describe({ ref: ref('Buy now') });
+    show();
     await __bp.click({ ref: ref('Inside frame') });
+    out.title = document.title; show();
     await __bp.click({ ref: ref('Shadow btn') });
     out.title = document.title;
   } catch (e) { out.error = String(e.stack || e); }
-  const pre = document.createElement('pre'); pre.id = 'out'; pre.textContent = JSON.stringify(out, null, 1); document.body.append(pre);
+  show();
 }, 300);
 </script></body></html>
