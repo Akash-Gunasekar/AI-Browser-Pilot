@@ -224,7 +224,7 @@ export class Run {
       text: d.sensitive ? "This looks like a financial, health or identity site, so it asks every run." : "The agent wants to read and act on this site for the first time.", options });
     if (a.value === "deny" || a.value === "cancel") throw new Error(`The user denied access to ${d.host}`);
     this.okHosts.add(d.host);
-    if (a.value === "always" && !d.sensitive) { await addAlwaysSite(d.host); this.always.push(d.host); }
+    if (a.value === "always" && !d.sensitive) { const h = d.host.replace(/^www./, ""); await addAlwaysSite(h); this.always.push(h); } // apex host also covers its subdomains
   }
   async guardCheck(desc, reason, curUrl) {
     if (!this.settings.guard) return { block: false };
@@ -466,8 +466,8 @@ export class Run {
     const cfg = this.cfg;
     try {
       await this.openSession();
-      await this.siteGate((await chrome.tabs.get(this.S.tabId)).url || "");
       this.always = await getAlwaysSites();
+      await this.siteGate((await chrome.tabs.get(this.S.tabId)).url || "");
       this.tools = this.makeTools();
       this.llm = makeProvider({ ...cfg, system: systemPrompt(this.nonce), tools: TOOLS, signal: this.ac.signal });
       if (this.restore) {

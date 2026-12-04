@@ -50,7 +50,7 @@ async function begin({ convId, goal, tabId, hint, attachments, unattended, resto
   if (!conv) conv = store.newConv(provider, model);
   conv.provider = provider; conv.model = model;
   const cfg = { provider, model, apiKey: await store.getKey(provider), baseUrl: managed.baseUrl || (provider === "local" ? settings.baseUrl : undefined),
-    trusted: settings.trusted && (await chrome.permissions.contains({ permissions: ["debugger"] })) };
+    trusted: settings.trusted };
 
   run = new Run({ conv, goal, tabId, settings, managed, cfg, io, hint, attachments, unattended, restore });
   emit({ t: "conv", conv: { id: conv.id, title: conv.title, ts: conv.ts } });

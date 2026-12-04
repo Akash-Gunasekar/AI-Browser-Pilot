@@ -16,7 +16,7 @@ AI Browser Pilot is a side-panel agent. Describe a task and watch it read pages,
 - Works across a tab group, can open new tabs or a new window when needed.
 Independent project, not affiliated with Anthropic or OpenAI.
 
-**Permission justifications to expect questions about:** `debugger` (optional, trusted input), host access to all sites (optional, requested on first run), `tabs`/`tabGroups`/`scripting` (core), `downloads` (notify only).
+**Permission justifications to expect questions about:** `debugger` (trusted input, off by default), host access to all sites (optional, requested on first run), `tabs`/`tabGroups`/`scripting` (core), `downloads` (notify only).
 Extensions that can act on all sites and use the debugger usually get extra review time. Be ready to show a screencast.
 
 **Not done here:** no store assets (screenshots, promo tiles), no submission, and no native-messaging bridge (it would add a signed host binary and IT approval).

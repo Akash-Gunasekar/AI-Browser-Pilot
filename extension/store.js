@@ -8,7 +8,7 @@ export const DEFAULTS = {
   models: { anthropic: "claude-sonnet-5-5", openai: "gpt-4o", local: "llama3.1" },
   baseUrl: "http://localhost:11434/v1",        // used by provider "local" (or an org gateway for "openai")
   confirmAll: false,                           // ask before every click / type / navigate
-  trusted: false,                              // CDP trusted input (needs optional "debugger" permission)
+  trusted: false,                              // CDP trusted input (uses the "debugger" permission)
   guard: true,                                 // second model check on risky actions
   maxSteps: 25,
   maxTokens: 400000,                           // hard cap per run (input + output tokens)

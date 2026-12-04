@@ -31,7 +31,7 @@ This includes whatever is on those pages, including personal or confidential inf
 | `scripting`, `tabs`, `tabGroups`, `activeTab` | Read and operate the pages and tab group of a run. |
 | Site access (`<all_urls>`, optional) | Requested when you press Run, so the agent can work on pages you point it at. A built-in per-site policy then decides where it may act. |
 | `https://api.openai.com`, `https://api.anthropic.com` | Calls to the provider you choose. |
-| `debugger` (optional) | Only if you enable "Trusted input", for real mouse and keyboard events. Chrome shows a banner while it is attached. |
+| `debugger` | Only if you enable "Trusted input", for real mouse and keyboard events. Chrome shows a banner while it is attached. |
 | `alarms`, `notifications` | Scheduled runs and "needs you" alerts. |
 | `contextMenus`, `commands` | Right-click "Ask AI Browser Pilot" and the keyboard shortcut. |
 | `downloads` | To tell you when a page starts a download. |

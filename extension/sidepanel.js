@@ -704,12 +704,6 @@ async function renderAlways() {
 S.provider.addEventListener("change", () => { S.model.value = st.settings.models[S.provider.value] || ""; fillDatalist([]); syncSettingsView(); renderSettingsKey(); });
 S.model.addEventListener("input", syncSettingsView);
 for (const r of document.querySelectorAll("input[name=keyMode]")) r.addEventListener("change", syncSettingsView);
-S.trusted.addEventListener("change", async () => {
-  if (!S.trusted.checked) return;
-  let ok = false;
-  try { ok = await chrome.permissions.request({ permissions: ["debugger"] }); } catch { /* denied or unsupported */ }
-  if (!ok) { S.trusted.checked = false; msg("saveMsg", "Debugger permission was not granted, so trusted input stays off."); }
-});
 $("bTest").onclick = async () => {
   msg("testMsg", "Testing...");
   try {
