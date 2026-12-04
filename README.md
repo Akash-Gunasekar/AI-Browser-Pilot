@@ -26,6 +26,36 @@ Give it a goal in plain English. It loops **read page → model picks a tool →
 - **Workflows and schedules:** save a run as a guided workflow with `{{placeholders}}`; schedule it with `chrome.alarms` (unattended runs skip anything that needs approval).
 - **Shortcuts:** `Ctrl+Shift+Y` opens the panel, right-click "Ask AI Browser Pilot", voice input (browser speech API), file attachments for uploads.
 
+## Demo
+
+<p align="center">
+  <a href="docs/demo/ai-browser-pilot-demo-v2.mp4"><img src="docs/demo/poster-v2.jpg" alt="Demo video: a live run of the extension on a real shopping site" width="760" /></a>
+</p>
+<p align="center"><sub>Click to play (59 s, with narration and music). A live run of the real extension in Chrome with a live model: it searches a real shopping site, opens a result in a new tab, compares ratings and reports price and features. Read-only: nothing was bought.</sub></p>
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/page-overlay.png" alt="The agent working on a page: gliding cursor, target-lock frame around the button, rainbow edge glow and a status pill" width="760" />
+</p>
+<p align="center"><sub>On the page: the cursor glides to the button, a frame locks on it, the edges glow and a status pill says what is happening.</sub></p>
+
+<p align="center">
+  <img src="docs/screenshots/panel-chat.png" alt="Chat with collapsible tool steps" width="230" />
+  <img src="docs/screenshots/panel-risk-prompt.png" alt="A risky action waiting for approval" width="230" />
+  <img src="docs/screenshots/panel-injection.png" alt="A prompt-injection warning and a blocked action" width="230" />
+</p>
+<p align="center"><sub>Plain-language steps · asks before it buys · warns about hidden instructions and blocks the hijacked click.</sub></p>
+
+<p align="center">
+  <img src="docs/screenshots/panel-site-prompt.png" alt="Per-site permission prompt" width="230" />
+  <img src="docs/screenshots/panel-history.png" alt="Conversation history" width="230" />
+  <img src="docs/screenshots/panel-settings.png" alt="Settings: provider, key storage, safety" width="230" />
+</p>
+<p align="center"><sub>Per-site permission · history · settings.</sub></p>
+
+<p align="center"><sub>These are real screenshots of the extension running in Chrome against a local demo page. The model's replies are scripted so the run is repeatable (no live API key); everything else is the real extension.</sub></p>
+
 ## Safety model
 
 | Layer | What it does |
