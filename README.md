@@ -23,7 +23,21 @@ Give it a goal in plain English. It loops **read page → model picks a tool →
 - **Providers:** Anthropic (Messages API) and OpenAI (Chat Completions), both with tool calling.
 - **Controls:** Stop button, optional "ask before each click / type / navigate".
 
-## Install (unpacked)
+## Install on another Windows PC
+
+Download the latest packaged build and extract it to a folder you will keep (Chrome loads it from there):
+
+```powershell
+$d = "$env:USERPROFILE\AI-Browser-Pilot"
+Invoke-WebRequest https://github.com/Akash-Gunasekar/AI-Browser-Pilot/releases/latest/download/ai-browser-pilot-extension.zip -OutFile "$env:TEMP\abp.zip"
+Expand-Archive "$env:TEMP\abp.zip" -DestinationPath $d -Force
+```
+
+Then open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick that folder. To update, re-run the commands and press the reload icon on the extension card.
+
+Managed PCs may block developer-mode extensions by policy. Do not work around that; ask IT for an allowlist.
+
+## Install (unpacked, from source)
 
 1. `chrome://extensions` → enable **Developer mode** → **Load unpacked** → select the `extension/` folder.
 2. Click the toolbar icon to open the side panel, then open ⚙ and paste your own API key.
