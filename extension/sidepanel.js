@@ -421,8 +421,12 @@ async function startRun({ goal: text, hint, fresh = false }) {
   st.keyState = ks; renderKeyState();
   if (ks === "missing") { toast("Add your API key first."); return openDrawer("dSettings", $("bSettings")); }
   if (ks === "locked") return toast("Unlock your API key with your passphrase first.");
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id || !/^https?:\/\//i.test(tab.url || "")) return toast("Open a regular web page (http or https) in this window, then try again. Browser pages and the Web Store are off limits.");
+  let [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.id) return toast("No active tab in this window.");
+  if (!/^https?:\/\//i.test(tab.url || "")) { // new-tab / browser page / Web Store can't be scripted: start from a normal page and let the agent navigate
+    tab = await chrome.tabs.update(tab.id, { url: "https://www.google.com/" });
+    for (let i = 0; i < 40 && tab.status !== "complete"; i++) { await new Promise((r) => setTimeout(r, 250)); tab = await chrome.tabs.get(tab.id); }
+  }
   let attachments;
   try { attachments = await Promise.all(st.atts.map(async (f) => ({ name: f.name, mime: f.type || "application/octet-stream", b64: await b64(f) }))); }
   catch { return toast("Could not read an attachment."); }

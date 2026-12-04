@@ -5,6 +5,8 @@
   if (window.__bp) return;
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const hidden = () => document.visibilityState === "hidden";
+  const pace = (ms) => (hidden() ? Promise.resolve() : sleep(ms)); // pacing only; real waits (settle) still use sleep
   // rAF is paused in background/occluded tabs, so race it against a timer: motion must never block an action
   const raf = (f) => { let done = false; const g = (t) => { if (!done) { done = true; f(t ?? performance.now()); } }; requestAnimationFrame(g); setTimeout(g, 50); };
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -105,6 +107,7 @@
   async function moveTo(x, y) {
     ensureOverlay();
     cursor.classList.add("on"); cursor.classList.remove("idle");
+    if (hidden()) { place(x, y); return; }
     const from = { ...pos };
     const dist = Math.hypot(x - from.x, y - from.y);
     const dur = Math.min(900, 250 + dist * 0.6);
@@ -337,7 +340,7 @@
   async function aim(el, ref) {
     const target = el.getClientRects().length ? el : (el.closest?.("label") || el.parentElement || el);
     target.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
-    await sleep(120);
+    await pace(120);
     const r = absRect(target);
     const x = r.left + Math.min(r.width / 2, 40), y = r.top + r.height / 2;
     lock(target, ref);
@@ -429,7 +432,7 @@
       const el = getEl(ref);
       const { x, y } = await aim(el, ref);
       ripple(x, y);
-      await sleep(150);
+      await pace(150);
       mouse(el, x, y);
       unlock();
       await api.settle();
@@ -442,7 +445,7 @@
       lock(el);
       await moveTo(x, y);
       ripple(x, y);
-      await sleep(150);
+      await pace(150);
       mouse(el, x, y);
       unlock();
       await api.settle();
@@ -457,7 +460,7 @@
       for (const ch of String(text)) { // char-by-char so frameworks and the eye both see it
         if (el.isContentEditable) el.textContent += ch; else setNative(el, el.value + ch);
         el.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true, data: ch, inputType: "insertText" }));
-        await sleep(25);
+        await pace(25);
       }
       el.dispatchEvent(new Event("change", { bubbles: true }));
       unlock();
@@ -477,7 +480,7 @@
       const up = direction === "up";
       temp("scr" + (up ? " up" : ""), null, null, 850).textContent = up ? "▲" : "▼";
       scrollBy({ top: innerHeight * amount * (up ? -1 : 1), behavior: "smooth" });
-      await sleep(500);
+      await pace(500);
       return `scrolled ${direction}`;
     },
     async upload_file({ ref, name, mime, b64 }) {

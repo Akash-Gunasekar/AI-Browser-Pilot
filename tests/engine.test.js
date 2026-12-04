@@ -15,14 +15,14 @@ const bp = {
   readPage: () => ({ url: st.url, title: st.title, viewport: "1000x700", scroll: "0/0", lines: ['[1] link "More information"', '[2] button "Buy now"'],
     omitted: 0, text: st.text || "Example Domain. This domain is for use in examples.", hiddenText: st.hidden || "", hints: [], captcha: false }),
   describe: ({ ref }) => (ref === 1 ? { name: "More information", tag: "a", href: "https://www.iana.org/domains/example" } : { name: "Buy now", tag: "button" }),
-  click: (a) => { bpCalls.push(["click", a.ref]); return `clicked [${a.ref}]`; }, settle: () => "settled", isPassword: () => false,
+  click: (a) => { bpCalls.push(["click", a.ref]); if (globalThis.__opensTab) globalThis.__newTab = true; return `clicked [${a.ref}]`; }, settle: () => "settled", isPassword: () => false,
 };
 globalThis.window = { __bp: bp };
 globalThis.chrome = {
   storage: { local: mem(), session: mem(), managed: { get: async () => ({}) } },
   tabs: {
     get: async (id) => ({ id, url: st.url, title: st.title, groupId: -1, windowId: 1, status: "complete" }),
-    query: async () => [{ id: 7 }], group: async () => 1, update: async (id) => ({ id, windowId: 1 }),
+    query: async () => (globalThis.__newTab ? [{ id: 7 }, { id: 8, title: "Product page", url: "https://example.com/p" }] : [{ id: 7 }]), group: async () => 1, update: async (id) => ({ id, windowId: 1 }),
     onCreated: { addListener() {}, removeListener() {} }, onRemoved: { addListener() {}, removeListener() {} }, onUpdated: { addListener() {}, removeListener() {} },
   },
   tabGroups: { update: async () => {} }, windows: { update: async () => {} },
@@ -55,7 +55,7 @@ function make({ goal, conv = newConv("anthropic", "m"), answers = {}, settings =
   return { run, events, prompts, conv };
 }
 const tools = (events) => events.filter((e) => e.t === "entry" && e.entry.k === "tool").map((e) => e.entry);
-const reset = () => { st.url = "https://example.com/"; st.title = "Example Domain"; st.text = ""; st.hidden = ""; bpCalls = []; requests = []; guardReply = "ALLOW fits the goal"; };
+const reset = () => { globalThis.__opensTab = false; globalThis.__newTab = false; st.url = "https://example.com/"; st.title = "Example Domain"; st.text = ""; st.hidden = ""; bpCalls = []; requests = []; guardReply = "ALLOW fits the goal"; };
 
 test("happy path: human-readable steps, site prompt once, memory saved", async () => {
   reset();
@@ -129,4 +129,15 @@ test("conversation memory seeds the next run; confirm mode asks for plain clicks
   assert.match(first[2].content, /Second goal/);
   assert.ok(b.prompts.some((p) => p.kind === "confirm"), "confirmAll asks before the click");
   assert.equal(b.conv.memory.length, 2);
+});
+
+test("a link that opens a tab without an opener id is adopted from the tab group and reported to the model", async () => {
+  reset();
+  globalThis.__opensTab = true;                       // clicking opens tab 8, but Chrome gives it no openerTabId (rel=noopener)
+  script = [say("", call("read_page", {})), say("", call("click", { ref: 1 })), say("", call("list_tabs", {})), say("", call("done", { summary: "ok" }))];
+  const { run, events } = make({ goal: "Open the link", answers: { site: "once" } });
+  await run.go();
+  const results = events.filter((e) => e.t === "patch" && e.patch.result).map((e) => e.patch.result);
+  assert.ok(results.some((r) => /opened a new tab: 8 \| Product page/.test(r)), "the click result mentions the new tab");
+  assert.ok(results.some((r) => /^8 [|] /m.test(r)), "list_tabs now includes it");
 });

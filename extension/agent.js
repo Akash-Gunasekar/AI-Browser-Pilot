@@ -197,10 +197,20 @@ export class Run {
     if (this.restore) { for (const id of this.restore.managed) if (await chrome.tabs.get(id).catch(() => null)) this.S.managed.add(id); return; }
     const tab = await chrome.tabs.get(this.S.tabId);
     const groupId = tab.groupId !== NONE ? tab.groupId : await nameGroup(tab.id);
+    this.S.groupId = groupId;
     for (const t of await chrome.tabs.query({ groupId })) this.S.managed.add(t.id);
     this.S.managed.add(tab.id);
   }
-  own(id) { if (!this.S.managed.has(id)) throw new Error(`tab ${id} is not in this session`); return id; }
+  // Links with rel=noopener (most big shops) open tabs without an opener, but Chrome still puts them in the group.
+  // Adopt every tab in the session's group and return the ones we had not seen.
+  async syncGroup() {
+    if (this.S.groupId == null) { const t = await chrome.tabs.get(this.S.tabId).catch(() => null); this.S.groupId = t ? t.groupId : NONE; }
+    if (this.S.groupId === NONE) return [];
+    const fresh = [];
+    for (const t of await chrome.tabs.query({ groupId: this.S.groupId })) if (!this.S.managed.has(t.id)) { this.S.managed.add(t.id); fresh.push(t); }
+    return fresh;
+  }
+  async own(id) { if (!this.S.managed.has(id)) await this.syncGroup(); if (!this.S.managed.has(id)) throw new Error(`tab ${id} is not in this session`); return id; }
   async focus(id) {
     if (this.S.tabId !== id) await page(this.S.tabId, "setActive", false).catch(() => {});
     this.S.tabId = id;
@@ -313,6 +323,7 @@ export class Run {
         return `navigated to ${norm(u)}`;
       },
       list_tabs: async () => {
+        await this.syncGroup();
         const rows = [];
         for (const id of S.managed) {
           const t = await chrome.tabs.get(id).catch(() => null);
@@ -320,7 +331,7 @@ export class Run {
         }
         return rows.join("\n");
       },
-      switch_tab: async ({ tab_id }) => { await this.focus(this.own(tab_id)); return `switched to tab ${tab_id}`; },
+      switch_tab: async ({ tab_id }) => { await this.focus(await this.own(tab_id)); return `switched to tab ${tab_id}`; },
       open_tab: async ({ url: u }) => {
         const cur = await chrome.tabs.get(S.tabId);
         const t = await chrome.tabs.create({ url: norm(u), windowId: cur.windowId, active: true });
@@ -340,7 +351,7 @@ export class Run {
         return `opened new window with tab ${id}`;
       },
       close_tab: async ({ tab_id }) => {
-        this.own(tab_id);
+        await this.own(tab_id);
         if (S.managed.size < 2) throw new Error("cannot close the last tab of the session");
         await chrome.tabs.remove(tab_id);
         S.managed.delete(tab_id);
@@ -443,6 +454,11 @@ export class Run {
       const image = out?.image, thumb = out?.thumb;
       out = typeof out === "string" ? out : out?.text ?? String(out);
       if (["navigate", "open_tab", "open_window", "switch_tab"].includes(c.name)) this.injection = false; // new page, fresh start
+      if (["click", "click_at", "press_key", "type"].includes(c.name)) {                                    // did that open a new tab?
+        await sleep(500);
+        for (const t of await this.syncGroup()) out += `
+NOTE: this opened a new tab: ${t.id} | ${t.title || t.pendingUrl || t.url}. Use switch_tab to continue there.`;
+      }
       // stall detection
       if (c.name !== "read_page") {
         const v = this.loop.record(`${c.name}:${JSON.stringify(a)}`, this.pageSig);
