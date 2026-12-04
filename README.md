@@ -79,10 +79,11 @@ npm test      # 28 tests: unit, agent run with a fake Chrome and scripted model,
 | `extension/sidepanel.*`, `markdown.js` | The UI and a safe markdown renderer. |
 | `docs/ENGINE_PROTOCOL.md` | Panel ↔ background message protocol. |
 
-## Status and known gaps
-
-See [`docs/ROADMAP.md`](docs/ROADMAP.md) for what is done, what is only tested with fakes, and what is not built. In short: the logic is covered by tests, but the extension has **not yet been exercised end-to-end in a real Chrome profile with a live model**. Try the `evals/` tasks first.
-
 ## License
 
 See [LICENSE](LICENSE).
+
+---
+
+**Made with ❤️ by Akash Gunasekar**
+_Star ⭐ this repo if it helped you build something awesome!_
