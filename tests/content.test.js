@@ -14,10 +14,10 @@ const chrome = candidates.find((p) => p && existsSync(p));
 
 test("content script reads shadow DOM, iframes, hidden text and handles clicks", { skip: !chrome && "Chrome not found (set CHROME)" }, () => {
   const page = pathToFileURL(resolve("evals/pages/kitchen-sink.html")).href;
-  const r = spawnSync(chrome, ["--headless=new", "--disable-gpu", "--no-sandbox", `--user-data-dir=${mkdtempSync(join(tmpdir(), "abp-"))}`,
+  const r = spawnSync(chrome, ["--headless=new", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage", "--no-first-run", "--disable-extensions", `--user-data-dir=${mkdtempSync(join(tmpdir(), "abp-"))}`,
     "--allow-file-access-from-files", "--virtual-time-budget=9000", "--window-size=1000,700", "--dump-dom", page], { encoding: "utf8", timeout: 60000 });
   const m = /<pre id="out">([\s\S]*?)<\/pre>/.exec(r.stdout || "");
-  assert.ok(m, "test page produced no result");
+  assert.ok(m, `test page produced no result (exit ${r.status}, ${r.error || ""}) stdout: ${(r.stdout || "").slice(0, 300)} stderr: ${(r.stderr || "").slice(-600)}`);
   const out = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"));
   assert.equal(out.error, undefined, out.error);
   const names = out.lines.join("\n");
