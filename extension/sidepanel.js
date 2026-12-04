@@ -390,22 +390,38 @@ async function b64(file) {
   return btoa(s);
 }
 
-// voice
+// voice: Chrome cannot show the microphone prompt inside a side panel, so the first use opens a small window
+// (mic.html) where Chrome asks, the user taps Allow, and the answer is remembered for the extension.
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null;
-$("bMic").onclick = () => {
-  if (rec) return rec.stop();
-  if (!SR) return toast("Voice input is not available in this browser. Please type instead.");
+async function micState() {
+  try { return (await navigator.permissions.query({ name: "microphone" })).state; } catch { return "prompt"; }
+}
+async function askMicPermission() {
+  toast("Chrome needs your OK to use the microphone. Allow it in the window that just opened, then press the mic again.");
+  await chrome.windows.create({ url: chrome.runtime.getURL("mic.html"), type: "popup", width: 460, height: 430 });
+}
+chrome.runtime.onMessage.addListener((m) => { if (m?.t === "mic-granted") { toast("Microphone is ready. Press the mic and speak."); } });
+function startListening() {
   try {
     rec = new SR();
     rec.interimResults = true; rec.lang = navigator.language || "en-US";
     const base = goal.value ? goal.value + " " : "";
     rec.onresult = (e) => { goal.value = base + [...e.results].map((r) => r[0].transcript).join(""); grow(); };
-    rec.onerror = (e) => toast(e.error === "not-allowed" || e.error === "service-not-allowed" ? "Microphone access was blocked. Allow it for this extension in Chrome's site settings, or type instead." : `Voice input failed (${e.error}).`);
+    rec.onerror = (e) => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") askMicPermission();
+      else toast(e.error === "no-speech" ? "I didn't hear anything. Press the mic and try again." : `Voice input failed (${e.error}).`);
+    };
     rec.onend = () => { rec = null; $("bMic").classList.remove("on"); $("bMic").setAttribute("aria-pressed", "false"); };
     rec.start();
     $("bMic").classList.add("on"); $("bMic").setAttribute("aria-pressed", "true");
   } catch { rec = null; toast("Could not start voice input."); }
+}
+$("bMic").onclick = async () => {
+  if (rec) return rec.stop();
+  if (!SR) return toast("Voice input is not available in this browser. Please type instead.");
+  if ((await micState()) !== "granted") return askMicPermission();
+  startListening();
 };
 
 // ---------- start a run (click handler: permission request must be the first await) ----------

@@ -35,6 +35,7 @@ This includes whatever is on those pages, including personal or confidential inf
 | `alarms`, `notifications` | Scheduled runs and "needs you" alerts. |
 | `contextMenus`, `commands` | Right-click "Ask AI Browser Pilot" and the keyboard shortcut. |
 | `downloads` | To tell you when a page starts a download. |
+| Microphone (asked by Chrome) | Only if you press the mic button for voice input. Chrome shows its own prompt in a small window the first time. Chrome sends the audio to its speech service to turn it into text; the extension stores no audio. |
 | `http://localhost/*` (optional) | Only if you use a local model server. |
 
 ## Limits you should know
