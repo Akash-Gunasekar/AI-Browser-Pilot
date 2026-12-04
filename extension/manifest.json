@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AI Browser Pilot",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "An AI agent that sees and operates your browser tabs, with per-site permissions and safety checks. Bring your own OpenAI or Anthropic key.",
   "permissions": [
     "sidePanel",
